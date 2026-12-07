@@ -12,10 +12,6 @@ private val Context.tokenDataStore by preferencesDataStore(name = "ternakku_pref
 class TokenManager(context: Context) {
     private val dataStore = context.applicationContext.tokenDataStore
 
-    val username: Flow<String?> = dataStore.data.map { preferences ->
-        preferences[USERNAME_KEY]
-    }
-
     suspend fun saveToken(token: String) {
         dataStore.edit { preferences ->
             preferences[TOKEN_KEY] = token
@@ -32,7 +28,9 @@ class TokenManager(context: Context) {
         }
     }
 
-    fun getUsername(): Flow<String?> = username
+    fun getUsername(): Flow<String?> = dataStore.data.map { preferences ->
+        preferences[USERNAME_KEY]
+    }
 
     suspend fun clearToken() {
         dataStore.edit { preferences ->

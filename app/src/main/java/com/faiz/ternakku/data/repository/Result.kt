@@ -57,9 +57,11 @@ private fun readErrorMessage(response: Response<*>): String {
         ?: "Terjadi kesalahan (${response.code()})"
 }
 
-internal fun <T, R> Result<T>.mapSuccess(transform: (T) -> R): Result<R> = when (this) {
-    is Result.Success -> Result.Success(transform(data))
-    is Result.Error -> this
-    Result.Unauthorized -> this
-    Result.Loading -> this
+internal fun <T, R> Result<T>.mapSuccess(transform: (T) -> R): Result<R> {
+    return when (this) {
+        is Result.Success -> Result.Success(transform(data))
+        is Result.Error -> Result.Error(message)
+        Result.Unauthorized -> Result.Unauthorized
+        Result.Loading -> Result.Loading
+    }
 }
