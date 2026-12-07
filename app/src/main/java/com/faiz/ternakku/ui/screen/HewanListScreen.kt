@@ -1,6 +1,7 @@
 package com.faiz.ternakku.ui.screen
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +34,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -59,13 +63,25 @@ fun HewanListScreen(
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
     onAddHewan: () -> Unit,
+    onHewanClick: (Int) -> Unit,
+    successMessage: String?,
+    onSuccessMessageShown: () -> Unit,
     onLogout: () -> Unit
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
     LaunchedEffect(Unit) {
         onLoadHewan()
     }
+    LaunchedEffect(successMessage) {
+        if (successMessage != null) {
+            snackbarHostState.showSnackbar(successMessage)
+            onSuccessMessageShown()
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("TernakKU", fontWeight = FontWeight.SemiBold) },
@@ -144,7 +160,7 @@ fun HewanListScreen(
                 }
 
                 items(state.filteredHewan, key = { it.id }) { hewan ->
-                    HewanCard(hewan)
+                    HewanCard(hewan = hewan, onClick = { onHewanClick(hewan.id) })
                 }
             }
         }
@@ -211,13 +227,13 @@ private fun SearchGlyph() {
 }
 
 @Composable
-private fun HewanCard(hewan: Hewan) {
+private fun HewanCard(hewan: Hewan, onClick: () -> Unit) {
     val available = hewan.status.equals("tersedia", ignoreCase = true)
     val statusColor = if (available) FarmGreen else Color(0xFFB3261E)
     val statusBackground = if (available) Color(0xFFE4F2E2) else Color(0xFFFCE8E6)
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)

@@ -21,10 +21,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.faiz.ternakku.data.local.TokenManager
 import com.faiz.ternakku.data.remote.RetrofitClient
 import com.faiz.ternakku.data.repository.AuthRepository
 import com.faiz.ternakku.data.repository.HewanRepository
+import com.faiz.ternakku.ui.screen.HewanFormScreen
 import com.faiz.ternakku.ui.screen.HewanListScreen
 import com.faiz.ternakku.ui.screen.LoginScreen
 import com.faiz.ternakku.ui.screen.RegisterScreen
@@ -44,6 +47,7 @@ fun AppNavHost() {
     val tokenManager = remember { TokenManager(context.applicationContext) }
     val navController = rememberNavController()
     val coroutineScope = rememberCoroutineScope()
+    var hewanSuccessMessage by remember { mutableStateOf<String?>(null) }
 
     var startDestination by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(tokenManager) {
@@ -140,7 +144,10 @@ fun AppNavHost() {
                 onLoadHewan = hewanViewModel::loadHewan,
                 onRefresh = hewanViewModel::loadHewan,
                 onRetry = hewanViewModel::loadHewan,
-                onAddHewan = {},
+                onAddHewan = { navController.navigate(Screen.HewanForm.route) },
+                onHewanClick = { id -> navController.navigate(Screen.hewanFormEdit(id)) },
+                successMessage = hewanSuccessMessage,
+                onSuccessMessageShown = { hewanSuccessMessage = null },
                 onLogout = {
                     coroutineScope.launch {
                         tokenManager.clearToken()
@@ -154,5 +161,52 @@ fun AppNavHost() {
                 }
             )
         }
+
+        composable(Screen.HewanForm.route) {
+            HewanFormDestination(
+                id = null,
+                hewanViewModel = hewanViewModel,
+                onBack = { navController.popBackStack() },
+                onSaveSuccess = { message ->
+                    hewanSuccessMessage = message
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = Screen.HewanFormEdit.route,
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { backStackEntry ->
+            HewanFormDestination(
+                id = backStackEntry.arguments?.getInt("id"),
+                hewanViewModel = hewanViewModel,
+                onBack = { navController.popBackStack() },
+                onSaveSuccess = { message ->
+                    hewanSuccessMessage = message
+                    navController.popBackStack()
+                }
+            )
+        }
     }
+}
+
+@Composable
+private fun HewanFormDestination(
+    id: Int?,
+    hewanViewModel: HewanViewModel,
+    onBack: () -> Unit,
+    onSaveSuccess: (String) -> Unit
+) {
+    val state by hewanViewModel.uiState.collectAsState()
+    HewanFormScreen(
+        id = id,
+        state = state,
+        events = hewanViewModel.events,
+        onGetById = hewanViewModel::getById,
+        onCreateHewan = hewanViewModel::createHewan,
+        onUpdateHewan = hewanViewModel::updateHewan,
+        onBack = onBack,
+        onSaveSuccess = onSaveSuccess
+    )
 }

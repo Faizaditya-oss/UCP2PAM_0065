@@ -106,9 +106,9 @@ class HewanViewModel(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             when (val result = call()) {
                 is Result.Success -> {
+                    _events.send(HewanEvent.Success(successMessage(result.data), hewan(result.data)))
                     reloadHewanAfterAction()
                     _uiState.update { it.copy(isLoading = false) }
-                    _events.send(HewanEvent.Success(successMessage(result.data), hewan(result.data)))
                 }
                 is Result.Error -> showError(result.message)
                 Result.Unauthorized -> markSessionExpired()
