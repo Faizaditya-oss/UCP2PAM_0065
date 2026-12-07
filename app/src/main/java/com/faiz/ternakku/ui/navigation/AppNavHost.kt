@@ -28,6 +28,7 @@ import com.faiz.ternakku.data.remote.RetrofitClient
 import com.faiz.ternakku.data.repository.AuthRepository
 import com.faiz.ternakku.data.repository.HewanRepository
 import com.faiz.ternakku.ui.screen.HewanFormScreen
+import com.faiz.ternakku.ui.screen.HewanDetailScreen
 import com.faiz.ternakku.ui.screen.HewanListScreen
 import com.faiz.ternakku.ui.screen.LoginScreen
 import com.faiz.ternakku.ui.screen.RegisterScreen
@@ -145,7 +146,7 @@ fun AppNavHost() {
                 onRefresh = hewanViewModel::loadHewan,
                 onRetry = hewanViewModel::loadHewan,
                 onAddHewan = { navController.navigate(Screen.HewanForm.route) },
-                onHewanClick = { id -> navController.navigate(Screen.hewanFormEdit(id)) },
+                onHewanClick = { id -> navController.navigate(Screen.hewanDetail(id)) },
                 successMessage = hewanSuccessMessage,
                 onSuccessMessageShown = { hewanSuccessMessage = null },
                 onLogout = {
@@ -158,6 +159,27 @@ fun AppNavHost() {
                             launchSingleTop = true
                         }
                     }
+                }
+            )
+        }
+
+        composable(
+            route = Screen.HewanDetail.route,
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val hewanId = backStackEntry.arguments?.getInt("id") ?: 0
+            HewanDetailDestination(
+                id = hewanId,
+                hewanViewModel = hewanViewModel,
+                onBack = { navController.popBackStack() },
+                onEdit = { navController.navigate(Screen.hewanFormEdit(hewanId)) },
+                onDeleteSuccess = { message ->
+                    hewanSuccessMessage = message
+                    navController.popBackStack()
+                },
+                onNotFound = { message ->
+                    hewanSuccessMessage = message
+                    navController.popBackStack()
                 }
             )
         }
@@ -208,5 +230,28 @@ private fun HewanFormDestination(
         onUpdateHewan = hewanViewModel::updateHewan,
         onBack = onBack,
         onSaveSuccess = onSaveSuccess
+    )
+}
+
+@Composable
+private fun HewanDetailDestination(
+    id: Int,
+    hewanViewModel: HewanViewModel,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onDeleteSuccess: (String) -> Unit,
+    onNotFound: (String) -> Unit
+) {
+    val state by hewanViewModel.uiState.collectAsState()
+    HewanDetailScreen(
+        id = id,
+        state = state,
+        events = hewanViewModel.events,
+        onLoad = hewanViewModel::getById,
+        onEdit = onEdit,
+        onDelete = hewanViewModel::deleteHewan,
+        onBack = onBack,
+        onDeleteSuccess = onDeleteSuccess,
+        onNotFound = onNotFound
     )
 }

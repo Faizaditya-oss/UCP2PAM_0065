@@ -7,7 +7,7 @@ import com.google.gson.JsonParser
 
 sealed class Result<out T> {
     data class Success<T>(val data: T) : Result<T>()
-    data class Error(val message: String) : Result<Nothing>()
+    data class Error(val message: String, val code: Int? = null) : Result<Nothing>()
     data object Unauthorized : Result<Nothing>()
     data object Loading : Result<Nothing>()
 }
@@ -28,7 +28,7 @@ internal suspend fun <T> executeApiCall(
         } else if (unauthorizedOnAuthError && response.code() in setOf(401, 403)) {
             Result.Unauthorized
         } else {
-            Result.Error(readErrorMessage(response))
+            Result.Error(readErrorMessage(response), response.code())
         }
     } catch (exception: CancellationException) {
         throw exception
@@ -60,7 +60,7 @@ private fun readErrorMessage(response: Response<*>): String {
 internal fun <T, R> Result<T>.mapSuccess(transform: (T) -> R): Result<R> {
     return when (this) {
         is Result.Success -> Result.Success(transform(data))
-        is Result.Error -> Result.Error(message)
+        is Result.Error -> Result.Error(message, code)
         Result.Unauthorized -> Result.Unauthorized
         Result.Loading -> Result.Loading
     }

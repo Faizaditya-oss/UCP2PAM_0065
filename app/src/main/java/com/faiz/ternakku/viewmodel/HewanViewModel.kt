@@ -27,6 +27,7 @@ data class HewanUiState(
 sealed interface HewanEvent {
     data class Success(val message: String, val hewan: Hewan? = null) : HewanEvent
     data class Error(val message: String) : HewanEvent
+    data class NotFound(val message: String = "Hewan tidak ditemukan") : HewanEvent
 }
 
 class HewanViewModel(
@@ -69,7 +70,8 @@ class HewanViewModel(
         runAction(
             call = { hewanRepository.getHewanById(id) },
             successMessage = { "Data hewan berhasil dimuat" },
-            hewan = { it }
+            hewan = { it },
+            mapNotFound = true
         )
     }
 
@@ -93,14 +95,16 @@ class HewanViewModel(
         runAction(
             call = { hewanRepository.deleteHewan(id) },
             successMessage = { it.ifBlank { "Hewan berhasil dihapus" } },
-            hewan = { null }
+            hewan = { null },
+            mapNotFound = true
         )
     }
 
     private fun <T> runAction(
         call: suspend () -> Result<T>,
         successMessage: (T) -> String,
-        hewan: (T) -> Hewan?
+        hewan: (T) -> Hewan?,
+        mapNotFound: Boolean = false
     ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
@@ -110,7 +114,13 @@ class HewanViewModel(
                     reloadHewanAfterAction()
                     _uiState.update { it.copy(isLoading = false) }
                 }
-                is Result.Error -> showError(result.message)
+                is Result.Error -> {
+                    if (mapNotFound && (result.code == 400 || result.code == 404)) {
+                        showNotFound()
+                    } else {
+                        showError(result.message)
+                    }
+                }
                 Result.Unauthorized -> markSessionExpired()
                 Result.Loading -> _uiState.update { it.copy(isLoading = true) }
             }
@@ -129,6 +139,12 @@ class HewanViewModel(
     private suspend fun showError(message: String) {
         _uiState.update { it.copy(isLoading = false, errorMessage = message) }
         _events.send(HewanEvent.Error(message))
+    }
+
+    private suspend fun showNotFound() {
+        val message = "Hewan tidak ditemukan"
+        _uiState.update { it.copy(isLoading = false, errorMessage = null) }
+        _events.send(HewanEvent.NotFound(message))
     }
 
     private suspend fun markSessionExpired() {

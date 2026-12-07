@@ -49,6 +49,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.faiz.ternakku.data.model.Hewan
 import com.faiz.ternakku.data.model.HewanRequest
 import com.faiz.ternakku.viewmodel.HewanEvent
@@ -87,28 +90,35 @@ fun HewanFormScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val latestIsSubmitting = rememberUpdatedState(isSubmitting)
     val latestOnSaveSuccess = rememberUpdatedState(onSaveSuccess)
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    LaunchedEffect(events, id) {
-        events.collect { event ->
-            when (event) {
-                is HewanEvent.Success -> {
-                    if (latestIsSubmitting.value) {
-                        isSubmitting = false
-                        latestOnSaveSuccess.value(event.message)
-                    } else if (id != null && event.hewan?.id == id) {
-                        fillFromHewan(
-                            event.hewan,
-                            onNama = { nama = it },
-                            onJenis = { jenis = it },
-                            onTanggalLahir = { tanggalLahir = it },
-                            onHarga = { harga = it },
-                            onStatus = { status = it }
-                        )
+    LaunchedEffect(events, id, lifecycleOwner) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            events.collect { event ->
+                when (event) {
+                    is HewanEvent.Success -> {
+                        if (latestIsSubmitting.value) {
+                            isSubmitting = false
+                            latestOnSaveSuccess.value(event.message)
+                        } else if (id != null && event.hewan?.id == id) {
+                            fillFromHewan(
+                                event.hewan,
+                                onNama = { nama = it },
+                                onJenis = { jenis = it },
+                                onTanggalLahir = { tanggalLahir = it },
+                                onHarga = { harga = it },
+                                onStatus = { status = it }
+                            )
+                        }
                     }
-                }
-                is HewanEvent.Error -> {
-                    if (latestIsSubmitting.value) isSubmitting = false
-                    snackbarHostState.showSnackbar(event.message)
+                    is HewanEvent.Error -> {
+                        if (latestIsSubmitting.value) isSubmitting = false
+                        snackbarHostState.showSnackbar(event.message)
+                    }
+                    is HewanEvent.NotFound -> {
+                        isSubmitting = false
+                        snackbarHostState.showSnackbar(event.message)
+                    }
                 }
             }
         }
