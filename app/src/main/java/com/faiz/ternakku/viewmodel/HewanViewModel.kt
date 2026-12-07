@@ -61,6 +61,10 @@ class HewanViewModel(
         }
     }
 
+    fun clearSessionExpired() {
+        _uiState.update { it.copy(sessionExpired = false) }
+    }
+
     fun getById(id: Int) {
         runAction(
             call = { hewanRepository.getHewanById(id) },

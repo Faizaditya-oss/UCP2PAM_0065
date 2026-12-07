@@ -24,11 +24,14 @@ import androidx.navigation.compose.rememberNavController
 import com.faiz.ternakku.data.local.TokenManager
 import com.faiz.ternakku.data.remote.RetrofitClient
 import com.faiz.ternakku.data.repository.AuthRepository
-import com.faiz.ternakku.ui.screen.HomeScreen
+import com.faiz.ternakku.data.repository.HewanRepository
+import com.faiz.ternakku.ui.screen.HewanListScreen
 import com.faiz.ternakku.ui.screen.LoginScreen
 import com.faiz.ternakku.ui.screen.RegisterScreen
 import com.faiz.ternakku.viewmodel.AuthViewModel
 import com.faiz.ternakku.viewmodel.AuthViewModelFactory
+import com.faiz.ternakku.viewmodel.HewanViewModel
+import com.faiz.ternakku.viewmodel.HewanViewModelFactory
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -63,6 +66,11 @@ fun AppNavHost() {
         AuthViewModelFactory(authRepository, tokenManager)
     }
     val authViewModel: AuthViewModel = viewModel(factory = authViewModelFactory)
+    val hewanRepository = remember(apiService) { HewanRepository(apiService) }
+    val hewanViewModelFactory = remember(hewanRepository) {
+        HewanViewModelFactory(hewanRepository)
+    }
+    val hewanViewModel: HewanViewModel = viewModel(factory = hewanViewModelFactory)
 
     if (startDestination == null) {
         Surface(modifier = Modifier.fillMaxSize(), color = FarmBackground) {
@@ -91,6 +99,7 @@ fun AppNavHost() {
                     navController.navigate(Screen.Register.route)
                 },
                 onLoginSuccess = {
+                    hewanViewModel.clearSessionExpired()
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Login.route) { inclusive = true }
                         launchSingleTop = true
@@ -114,13 +123,29 @@ fun AppNavHost() {
         }
 
         composable(Screen.Home.route) {
-            val username by tokenManager.getUsername().collectAsState(initial = null)
-            HomeScreen(
-                username = username,
+            val hewanState by hewanViewModel.uiState.collectAsState()
+            LaunchedEffect(hewanState.sessionExpired) {
+                if (hewanState.sessionExpired) {
+                    tokenManager.clearToken()
+                    authViewModel.resetState()
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(Screen.RootRoute) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            }
+            HewanListScreen(
+                state = hewanState,
+                onSearchQueryChange = hewanViewModel::onSearchQueryChange,
+                onLoadHewan = hewanViewModel::loadHewan,
+                onRefresh = hewanViewModel::loadHewan,
+                onRetry = hewanViewModel::loadHewan,
+                onAddHewan = {},
                 onLogout = {
                     coroutineScope.launch {
                         tokenManager.clearToken()
                         authViewModel.resetState()
+                        hewanViewModel.clearSessionExpired()
                         navController.navigate(Screen.Login.route) {
                             popUpTo(Screen.RootRoute) { inclusive = true }
                             launchSingleTop = true
