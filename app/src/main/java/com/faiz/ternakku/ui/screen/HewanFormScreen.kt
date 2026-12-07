@@ -85,8 +85,9 @@ fun HewanFormScreen(
     var namaError by rememberSaveable(id) { mutableStateOf<String?>(null) }
     var jenisError by rememberSaveable(id) { mutableStateOf<String?>(null) }
     var hargaError by rememberSaveable(id) { mutableStateOf<String?>(null) }
-    var showDatePicker by remember { mutableStateOf(false) }
-    var isSubmitting by remember { mutableStateOf(false) }
+    var existingHewanLoaded by rememberSaveable(id) { mutableStateOf(false) }
+    var showDatePicker by rememberSaveable(id) { mutableStateOf(false) }
+    var isSubmitting by rememberSaveable(id) { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val latestIsSubmitting = rememberUpdatedState(isSubmitting)
     val latestOnSaveSuccess = rememberUpdatedState(onSaveSuccess)
@@ -100,7 +101,7 @@ fun HewanFormScreen(
                         if (latestIsSubmitting.value) {
                             isSubmitting = false
                             latestOnSaveSuccess.value(event.message)
-                        } else if (id != null && event.hewan?.id == id) {
+                        } else if (id != null && !existingHewanLoaded && event.hewan?.id == id) {
                             fillFromHewan(
                                 event.hewan,
                                 onNama = { nama = it },
@@ -109,6 +110,7 @@ fun HewanFormScreen(
                                 onHarga = { harga = it },
                                 onStatus = { status = it }
                             )
+                            existingHewanLoaded = true
                         }
                     }
                     is HewanEvent.Error -> {
@@ -125,7 +127,7 @@ fun HewanFormScreen(
     }
 
     LaunchedEffect(id) {
-        if (id != null) onGetById(id)
+        if (id != null && !existingHewanLoaded) onGetById(id)
     }
 
     if (showDatePicker) {
@@ -159,7 +161,7 @@ fun HewanFormScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (id == null) "Tambah Hewan" else "Edit Hewan") },
+                title = { Text(if (id == null) "Tambah Hewan" else "Ubah Hewan") },
                 navigationIcon = {
                     TextButton(onClick = onBack) { Text("Kembali", color = FarmGreen) }
                 }

@@ -60,10 +60,8 @@ class AuthViewModel(
                 throw exception
             } catch (exception: IOException) {
                 _uiState.value = AuthUiState.Error("Tidak dapat terhubung ke server")
-            } catch (exception: Exception) {
-                _uiState.value = AuthUiState.Error(
-                    exception.localizedMessage ?: "Terjadi kesalahan"
-                )
+            } catch (_: Exception) {
+                _uiState.value = AuthUiState.Error("Terjadi kesalahan. Silakan coba lagi.")
             }
         }
     }
@@ -84,7 +82,7 @@ class AuthViewModel(
                 return
             }
             password.length < 8 -> {
-                _uiState.value = AuthUiState.Error("Password minimal 8 karakter")
+                _uiState.value = AuthUiState.Error("Kata sandi minimal 8 karakter")
                 return
             }
         }

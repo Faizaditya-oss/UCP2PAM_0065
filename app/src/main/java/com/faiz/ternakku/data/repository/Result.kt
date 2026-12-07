@@ -34,12 +34,16 @@ internal suspend fun <T> executeApiCall(
         throw exception
     } catch (exception: IOException) {
         Result.Error("Tidak dapat terhubung ke server")
-    } catch (exception: Exception) {
-        Result.Error(exception.localizedMessage ?: "Terjadi kesalahan")
+    } catch (_: Exception) {
+        Result.Error("Terjadi kesalahan. Silakan coba lagi.")
     }
 }
 
 private fun readErrorMessage(response: Response<*>): String {
+    if (response.code() >= 500) {
+        return "Server sedang bermasalah. Silakan coba lagi nanti."
+    }
+
     val body = response.errorBody()?.string()
     val message = try {
         body?.let(JsonParser::parseString)
@@ -52,9 +56,15 @@ private fun readErrorMessage(response: Response<*>): String {
         null
     }
 
-    return message?.takeIf { it.isNotBlank() }
-        ?: response.message().takeIf { it.isNotBlank() }
-        ?: "Terjadi kesalahan (${response.code()})"
+    val isTechnicalMessage = message?.let { value ->
+        value.contains("\tat ") ||
+            value.contains("\n at ") ||
+            value.contains("Exception") ||
+            value.contains("java.")
+    } ?: false
+
+    return message?.takeIf { it.isNotBlank() && !isTechnicalMessage }
+        ?: "Permintaan gagal. Silakan coba lagi."
 }
 
 internal fun <T, R> Result<T>.mapSuccess(transform: (T) -> R): Result<R> {

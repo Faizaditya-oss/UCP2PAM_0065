@@ -148,11 +148,10 @@ class HewanViewModel(
     }
 
     private suspend fun markSessionExpired() {
-        val message = "Sesi telah berakhir. Silakan login kembali."
+        val message = "Sesi berakhir, silakan login kembali"
         _uiState.update {
             it.copy(isLoading = false, errorMessage = message, sessionExpired = true)
         }
-        _events.send(HewanEvent.Error(message))
     }
 
     private fun HewanUiState.withHewan(hewan: List<Hewan>): HewanUiState {

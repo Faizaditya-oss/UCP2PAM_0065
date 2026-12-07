@@ -1,6 +1,7 @@
 package com.faiz.ternakku.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +24,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,13 +57,16 @@ fun LoginScreen(
     state: StateFlow<AuthUiState>,
     onLogin: (email: String, password: String) -> Unit,
     onNavigateToRegister: () -> Unit,
-    onLoginSuccess: () -> Unit
+    onLoginSuccess: () -> Unit,
+    noticeMessage: String? = null,
+    onNoticeShown: () -> Unit = {}
 ) {
     val uiState by state.collectAsState()
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
     var loginSubmitted by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
     val isLoading = uiState is AuthUiState.Loading
 
     LaunchedEffect(uiState) {
@@ -72,20 +79,27 @@ fun LoginScreen(
             AuthUiState.Loading -> Unit
         }
     }
+    LaunchedEffect(noticeMessage) {
+        if (noticeMessage != null) {
+            snackbarHostState.showSnackbar(noticeMessage)
+            onNoticeShown()
+        }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = FarmBackground
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .imePadding()
-                .padding(horizontal = 24.dp, vertical = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .imePadding()
+                    .padding(horizontal = 24.dp, vertical = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
             Text("TernakKU", color = FarmGreen, fontSize = 34.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text("Kelola ternak dengan lebih mudah", color = Color(0xFF5E6B5D))
@@ -122,7 +136,7 @@ fun LoginScreen(
                         value = password,
                         onValueChange = { password = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Password") },
+                        label = { Text("Kata sandi") },
                         singleLine = true,
                         enabled = !isLoading,
                         visualTransformation = if (passwordVisible) {
@@ -176,7 +190,7 @@ fun LoginScreen(
                                 strokeWidth = 2.dp
                             )
                         } else {
-                            Text("Login", fontWeight = FontWeight.SemiBold)
+                            Text("Masuk", fontWeight = FontWeight.SemiBold)
                         }
                     }
 
@@ -192,6 +206,11 @@ fun LoginScreen(
                     }
                 }
             }
+            }
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp)
+            )
         }
     }
 }

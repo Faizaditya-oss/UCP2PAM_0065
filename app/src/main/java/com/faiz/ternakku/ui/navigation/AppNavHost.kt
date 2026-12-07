@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +49,8 @@ fun AppNavHost() {
     val tokenManager = remember { TokenManager(context.applicationContext) }
     val navController = rememberNavController()
     val coroutineScope = rememberCoroutineScope()
-    var hewanSuccessMessage by remember { mutableStateOf<String?>(null) }
+    var hewanSuccessMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var loginNotice by rememberSaveable { mutableStateOf<String?>(null) }
 
     var startDestination by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(tokenManager) {
@@ -76,6 +78,24 @@ fun AppNavHost() {
         HewanViewModelFactory(hewanRepository)
     }
     val hewanViewModel: HewanViewModel = viewModel(factory = hewanViewModelFactory)
+    val hewanState by hewanViewModel.uiState.collectAsState()
+
+    LaunchedEffect(hewanState.sessionExpired, startDestination) {
+        if (hewanState.sessionExpired && startDestination != null) {
+            try {
+                tokenManager.clearToken()
+            } catch (_: Exception) {
+                // Continue to login even if local token cleanup fails.
+            }
+            authViewModel.resetState()
+            loginNotice = "Sesi berakhir, silakan login kembali"
+            navController.navigate(Screen.Login.route) {
+                popUpTo(Screen.RootRoute) { inclusive = true }
+                launchSingleTop = true
+            }
+            hewanViewModel.clearSessionExpired()
+        }
+    }
 
     if (startDestination == null) {
         Surface(modifier = Modifier.fillMaxSize(), color = FarmBackground) {
@@ -109,7 +129,9 @@ fun AppNavHost() {
                         popUpTo(Screen.Login.route) { inclusive = true }
                         launchSingleTop = true
                     }
-                }
+                },
+                noticeMessage = loginNotice,
+                onNoticeShown = { loginNotice = null }
             )
         }
 
@@ -128,17 +150,6 @@ fun AppNavHost() {
         }
 
         composable(Screen.Home.route) {
-            val hewanState by hewanViewModel.uiState.collectAsState()
-            LaunchedEffect(hewanState.sessionExpired) {
-                if (hewanState.sessionExpired) {
-                    tokenManager.clearToken()
-                    authViewModel.resetState()
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(Screen.RootRoute) { inclusive = true }
-                        launchSingleTop = true
-                    }
-                }
-            }
             HewanListScreen(
                 state = hewanState,
                 onSearchQueryChange = hewanViewModel::onSearchQueryChange,

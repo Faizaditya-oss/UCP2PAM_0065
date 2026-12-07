@@ -87,7 +87,7 @@ fun HewanListScreen(
                 title = { Text("TernakKU", fontWeight = FontWeight.SemiBold) },
                 actions = {
                     TextButton(onClick = onLogout) {
-                        Text("Logout", color = FarmGreen)
+                        Text("Keluar", color = FarmGreen)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = FarmBackground)
@@ -199,7 +199,7 @@ private fun SearchControls(
             )
         )
         TextButton(onClick = onRefresh, modifier = Modifier.align(Alignment.End)) {
-            Text("↻ Refresh", color = FarmGreen)
+            Text("↻ Muat ulang", color = FarmGreen)
         }
     }
 }

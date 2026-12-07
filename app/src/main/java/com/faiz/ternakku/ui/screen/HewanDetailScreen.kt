@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,10 +66,12 @@ fun HewanDetailScreen(
     onNotFound: (String) -> Unit
 ) {
     var hewan by remember(id) { mutableStateOf<Hewan?>(null) }
-    var showDeleteConfirmation by remember { mutableStateOf(false) }
-    var isDeleting by remember { mutableStateOf(false) }
+    var showDeleteConfirmation by rememberSaveable(id) { mutableStateOf(false) }
+    var isDeleting by rememberSaveable(id) { mutableStateOf(false) }
+    val displayedHewan = hewan ?: state.hewanList.firstOrNull { it.id == id }
     val snackbarHostState = remember { SnackbarHostState() }
     val latestIsDeleting = rememberUpdatedState(isDeleting)
+    val latestHewan = rememberUpdatedState(hewan ?: state.hewanList.firstOrNull { it.id == id })
     val latestOnDeleteSuccess = rememberUpdatedState(onDeleteSuccess)
     val latestOnNotFound = rememberUpdatedState(onNotFound)
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -87,7 +90,9 @@ fun HewanDetailScreen(
                     }
                     is HewanEvent.Error -> {
                         if (latestIsDeleting.value) isDeleting = false
-                        snackbarHostState.showSnackbar(event.message)
+                        if (latestHewan.value != null) {
+                            snackbarHostState.showSnackbar(event.message)
+                        }
                     }
                     is HewanEvent.NotFound -> {
                         isDeleting = false
@@ -102,11 +107,11 @@ fun HewanDetailScreen(
         onLoad(id)
     }
 
-    if (showDeleteConfirmation && hewan != null) {
+    if (showDeleteConfirmation && displayedHewan != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirmation = false },
             title = { Text("Konfirmasi hapus") },
-            text = { Text("Yakin menghapus ${hewan!!.nama}?") },
+            text = { Text("Yakin menghapus ${displayedHewan.nama}?") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -148,8 +153,8 @@ fun HewanDetailScreen(
             verticalArrangement = Arrangement.Center
         ) {
             when {
-                hewan != null -> DetailContent(
-                    hewan = hewan!!,
+                displayedHewan != null -> DetailContent(
+                    hewan = displayedHewan,
                     isBusy = state.isLoading || isDeleting,
                     onEdit = onEdit,
                     onDelete = { showDeleteConfirmation = true }
@@ -209,7 +214,7 @@ private fun DetailContent(
                     enabled = !isBusy,
                     colors = ButtonDefaults.buttonColors(containerColor = FarmGreen)
                 ) {
-                    Text("Edit")
+                    Text("Ubah")
                 }
                 Button(
                     onClick = onDelete,

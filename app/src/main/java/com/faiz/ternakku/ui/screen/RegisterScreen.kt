@@ -68,9 +68,9 @@ fun RegisterScreen(
     LaunchedEffect(uiState) {
         when (uiState) {
             is AuthUiState.Success -> if (registerSubmitted) {
-                registerSubmitted = false
                 val message = (uiState as AuthUiState.Success).message ?: "Pendaftaran berhasil"
                 snackbarHostState.showSnackbar(message)
+                registerSubmitted = false
                 onNavigateToLogin()
             }
             is AuthUiState.Error, AuthUiState.Idle -> registerSubmitted = false
@@ -146,7 +146,7 @@ fun RegisterScreen(
                             value = password,
                             onValueChange = { password = it },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Password") },
+                            label = { Text("Kata sandi") },
                             singleLine = true,
                             enabled = !isLoading,
                             visualTransformation = if (passwordVisible) {
@@ -212,7 +212,7 @@ fun RegisterScreen(
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                             enabled = !isLoading
                         ) {
-                            Text("Sudah punya akun? Login", color = RegisterGreen)
+                            Text("Sudah punya akun? Masuk", color = RegisterGreen)
                         }
                     }
                 }
