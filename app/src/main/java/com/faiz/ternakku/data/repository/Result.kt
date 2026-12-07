@@ -45,26 +45,55 @@ private fun readErrorMessage(response: Response<*>): String {
     }
 
     val body = response.errorBody()?.string()
-    val message = try {
+    val errorObject = try {
         body?.let(JsonParser::parseString)
             ?.takeIf { it.isJsonObject }
             ?.asJsonObject
-            ?.get("message")
-            ?.takeIf { it.isJsonPrimitive }
-            ?.asString
     } catch (_: Exception) {
         null
     }
 
-    val isTechnicalMessage = message?.let { value ->
-        value.contains("\tat ") ||
-            value.contains("\n at ") ||
-            value.contains("Exception") ||
-            value.contains("java.")
-    } ?: false
+    val message = errorObject
+        ?.get("message")
+        ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }
+        ?.asString
+    val validationMessage = errorObject
+        ?.get("errors")
+        ?.takeIf { it.isJsonArray }
+        ?.asJsonArray
+        ?.firstNotNullOfOrNull { error ->
+            error.takeIf { it.isJsonObject }
+                ?.asJsonObject
+                ?.get("msg")
+                ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }
+                ?.asString
+        }
 
-    return message?.takeIf { it.isNotBlank() && !isTechnicalMessage }
-        ?: "Permintaan gagal. Silakan coba lagi."
+    sequenceOf(validationMessage, message)
+        .filterNotNull()
+        .firstOrNull {
+            it.isNotBlank() && !it.looksLikeStackTrace() && !it.isGenericError()
+        }
+        ?.let { return it }
+
+    return when {
+        response.code() >= 500 -> "Server sedang bermasalah. Silakan coba lagi nanti."
+        response.code() >= 400 -> "Permintaan gagal. Silakan periksa data dan coba lagi."
+        else -> "Terjadi kesalahan. Silakan coba lagi."
+    }
+}
+
+private fun String.looksLikeStackTrace(): Boolean =
+    contains("\tat ") ||
+        contains("\n at ") ||
+        contains("Exception") ||
+        contains("java.")
+
+private fun String.isGenericError(): Boolean {
+    val normalized = trim().lowercase()
+    return normalized.startsWith("terjadi kesalahan") ||
+        normalized.startsWith("internal server error") ||
+        normalized.startsWith("permintaan gagal")
 }
 
 internal fun <T, R> Result<T>.mapSuccess(transform: (T) -> R): Result<R> {

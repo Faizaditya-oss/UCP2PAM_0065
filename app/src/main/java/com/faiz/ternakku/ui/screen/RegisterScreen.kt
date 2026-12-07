@@ -68,7 +68,7 @@ fun RegisterScreen(
     LaunchedEffect(uiState) {
         when (uiState) {
             is AuthUiState.Success -> if (registerSubmitted) {
-                val message = (uiState as AuthUiState.Success).message ?: "Pendaftaran berhasil"
+                val message = "Registrasi berhasil, silakan login"
                 snackbarHostState.showSnackbar(message)
                 registerSubmitted = false
                 onNavigateToLogin()

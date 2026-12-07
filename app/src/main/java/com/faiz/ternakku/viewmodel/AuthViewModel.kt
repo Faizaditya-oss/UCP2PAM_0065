@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 sealed interface AuthUiState {
@@ -45,7 +47,9 @@ class AuthViewModel(
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
             try {
-                when (val result = authRepository.login(LoginRequest(normalizedEmail, password))) {
+                when (val result = withContext(Dispatchers.IO) {
+                    authRepository.login(LoginRequest(normalizedEmail, password))
+                }) {
                     is Result.Success -> {
                         tokenManager.saveToken(result.data.token)
                         tokenManager.saveUsername(result.data.user.username)
@@ -89,10 +93,11 @@ class AuthViewModel(
 
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
-            when (val result = authRepository.register(
+            when (val result = withContext(Dispatchers.IO) { authRepository.register(
                 RegisterRequest(username, normalizedEmail, password)
-            )) {
-                is Result.Success -> _uiState.value = AuthUiState.Success(result.data.message)
+            ) }) {
+                is Result.Success -> _uiState.value =
+                    AuthUiState.Success("Registrasi berhasil, silakan login")
                 is Result.Error -> _uiState.value = AuthUiState.Error(result.message)
                 Result.Unauthorized -> _uiState.value = AuthUiState.Error("Akses tidak diizinkan")
                 Result.Loading -> _uiState.value = AuthUiState.Loading

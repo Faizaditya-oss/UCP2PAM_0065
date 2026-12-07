@@ -20,7 +20,7 @@ data class LoginResponse(
 )
 
 data class UserInfo(
-    val id: Int,
+    val id: String,
     val username: String
 )
 
@@ -30,11 +30,11 @@ data class RegisterResponse(
 )
 
 data class RegisteredUserInfo(
-    val id: Int,
+    val id: String,
     val username: String,
     val email: String,
-    val createdAt: String,
-    val updatedAt: String
+    val createdAt: String?,
+    val updatedAt: String?
 )
 
 data class Hewan(

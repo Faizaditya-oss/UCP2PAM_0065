@@ -9,6 +9,7 @@ import com.faiz.ternakku.data.model.MessageResponse
 import com.faiz.ternakku.data.model.RegisterRequest
 import com.faiz.ternakku.data.model.RegisterResponse
 import retrofit2.Response
+import okhttp3.ResponseBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -20,7 +21,7 @@ interface ApiService {
     @POST("auth/register")
     suspend fun register(
         @Body request: RegisterRequest
-    ): Response<RegisterResponse>
+    ): Response<ResponseBody>
 
     @POST("auth/login")
     suspend fun login(
