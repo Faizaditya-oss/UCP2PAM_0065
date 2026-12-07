@@ -20,7 +20,7 @@
 - [x] Cek .env tidak ikut ter-push
 - [x] Backend running + DB MySQL siap
 - [x] Tes login & CRUDS di Postman
-- [ ] Catat kontrak API (base URL, endpoint, JSON, field model)
+- [x] Catat kontrak API (base URL, endpoint, JSON, field model)
 - [ ] Buat project Android di D:\mobile, branch main
 - [ ] Mobile: 15 commit (init, dependencies, model, API service,
       Retrofit client, token storage, repository, ViewModel auth,
@@ -39,9 +39,22 @@
 ## Status Test Postman API
 HASIL =
 - POST http://localhost:3000/api/v1/auth/register (200 OK).
+  <img width="1591" height="998" alt="image" src="https://github.com/user-attachments/assets/7e07ecd2-b790-4819-ba4e-439826a6539e" />
+
 - POST http://localhost:3000/api/v1/auth/login (200 OK) → Menghaslkan Bearer Token.
+  <img width="1587" height="996" alt="image" src="https://github.com/user-attachments/assets/0768c476-1e60-4b86-89ae-a013e4f77c05" />
+
 - POST http://localhost:3000/api/v1/hewan (201 Created) → Data berhasil ditambahkan.
+  <img width="1588" height="993" alt="image" src="https://github.com/user-attachments/assets/081bece2-49f9-4d3a-ab81-f0affa1ff00a" />
+
 - PUT http://localhost:3000/api/v1/hewan/1 (200 OK) → Update Berhasil.
+  <img width="1593" height="991" alt="image" src="https://github.com/user-attachments/assets/f4db909e-73ba-432b-8dcb-6bb1a80f89fb" />
+
 - GET http://localhost:3000/api/v1/hewan/1 (200 OK) → Data berhasil diambil.
+  <img width="1587" height="992" alt="image" src="https://github.com/user-attachments/assets/376e5432-bcee-4da1-82a1-fd5a2364930a" />
+
 - DELETE http://localhost:3000/api/v1/hewan/1 (200 OK) → Data hewan berhasil di hapus.
+  <img width="1587" height="997" alt="image" src="https://github.com/user-attachments/assets/40af0987-2b55-47da-9b17-0b2763de6fc2" />
+
 - GET http://localhost:3000/api/v1/hewan/1 → Tidak di temukan karena di hapus.
+  <img width="1592" height="992" alt="image" src="https://github.com/user-attachments/assets/ec9a0dde-9a21-463b-bbd5-14ec51905125" />
