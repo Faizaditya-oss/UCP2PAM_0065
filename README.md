@@ -42,7 +42,8 @@ HASIL =
   <img width="1591" height="998" alt="image" src="https://github.com/user-attachments/assets/7e07ecd2-b790-4819-ba4e-439826a6539e" />
 
 - POST http://localhost:3000/api/v1/auth/login (200 OK) → Menghaslkan Bearer Token.
-  <img width="1587" height="996" alt="image" src="https://github.com/user-attachments/assets/0768c476-1e60-4b86-89ae-a013e4f77c05" />
+ <img width="1587" height="996" alt="Screenshot 2026-12-07 175554" src="https://github.com/user-attachments/assets/ea8c5253-e28c-4f04-aa68-ac6b6cf6a74d" />
+
 
 - POST http://localhost:3000/api/v1/hewan (201 Created) → Data berhasil ditambahkan.
   <img width="1588" height="993" alt="image" src="https://github.com/user-attachments/assets/081bece2-49f9-4d3a-ab81-f0affa1ff00a" />
