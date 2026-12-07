@@ -17,36 +17,36 @@ import retrofit2.http.PUT
 import retrofit2.http.Path
 
 interface ApiService {
-    @POST("api/v1/auth/register")
+    @POST("auth/register")
     suspend fun register(
         @Body request: RegisterRequest
     ): Response<RegisterResponse>
 
-    @POST("api/v1/auth/login")
+    @POST("auth/login")
     suspend fun login(
         @Body request: LoginRequest
     ): Response<LoginResponse>
 
-    @GET("api/v1/hewan")
+    @GET("hewan")
     suspend fun getHewan(): Response<HewanListResponse>
 
-    @GET("api/v1/hewan/{id}")
+    @GET("hewan/{id}")
     suspend fun getHewanById(
         @Path("id") id: Int
     ): Response<HewanResponse>
 
-    @POST("api/v1/hewan")
+    @POST("hewan")
     suspend fun createHewan(
         @Body request: HewanRequest
     ): Response<HewanResponse>
 
-    @PUT("api/v1/hewan/{id}")
+    @PUT("hewan/{id}")
     suspend fun updateHewan(
         @Path("id") id: Int,
         @Body request: HewanRequest
     ): Response<HewanResponse>
 
-    @DELETE("api/v1/hewan/{id}")
+    @DELETE("hewan/{id}")
     suspend fun deleteHewan(
         @Path("id") id: Int
     ): Response<MessageResponse>
