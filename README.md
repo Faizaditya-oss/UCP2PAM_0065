@@ -35,8 +35,13 @@
 - Header token: Authorization: Bearer <token>
 - PowerShell hapus .git: Remove-Item -Recurse -Force .git
 
-## Kontrak API (isi setelah tes Postman)
-- Base URL:
-- Login:
-- Katalog (list/detail/create/update/delete/search):
-- Field model Katalog:
+
+## Status Test Postman API
+HASIL =
+- POST http://localhost:3000/api/v1/auth/register (200 OK).
+- POST http://localhost:3000/api/v1/auth/login (200 OK) → Menghaslkan Bearer Token.
+- POST http://localhost:3000/api/v1/hewan (201 Created) → Data berhasil ditambahkan.
+- PUT http://localhost:3000/api/v1/hewan/1 (200 OK) → Update Berhasil.
+- GET http://localhost:3000/api/v1/hewan/1 (200 OK) → Data berhasil diambil.
+- DELETE http://localhost:3000/api/v1/hewan/1 (200 OK) → Data hewan berhasil di hapus.
+- GET http://localhost:3000/api/v1/hewan/1 → Tidak di temukan karena di hapus.
