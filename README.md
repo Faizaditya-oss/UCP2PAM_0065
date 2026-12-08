@@ -28,6 +28,6 @@
 ## Search
 <img width="507" height="905" alt="Screenshot 2026-12-07 230111" src="https://github.com/user-attachments/assets/46e3f8e1-b423-41e4-820b-6a278b71597e" />
 
-## Error Handling (Wrong Password)
+## Incorrect password warning
 <img width="506" height="897" alt="Screenshot 2026-12-07 231331" src="https://github.com/user-attachments/assets/8a350fb2-a4a2-4116-96c6-8d0722491a62" />
 
